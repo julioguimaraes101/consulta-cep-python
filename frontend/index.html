@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Consulta CEP</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <main class="container">
+
+        <header class="cabecalho">
+            <div class="logo">📍</div>
+
+            <div>
+                <h1>Consulta CEP</h1>
+                <p>Encontre endereços de forma rápida e simples.</p>
+            </div>
+        </header>
+
+        <section class="card-busca">
+
+            <label for="cep">Digite um CEP</label>
+
+            <div class="area-busca">
+                <input
+                    type="text"
+                    id="cep"
+                    placeholder="Ex: 65683-000"
+                    maxlength="9"
+                    autocomplete="postal-code"
+                >
+
+                <button id="btnBuscar" type="button">
+                    Buscar endereço
+                </button>
+            </div>
+
+            <p id="mensagem"></p>
+
+        </section>
+
+        <section id="resultado" class="card-resultado">
+
+            <div class="resultado-titulo">
+                <span>📌</span>
+                <h2>Endereço encontrado</h2>
+            </div>
+
+            <div class="dados-endereco">
+
+                <div class="campo">
+                    <span>CEP</span>
+                    <strong id="resultadoCep">—</strong>
+                </div>
+
+                <div class="campo">
+                    <span>Rua</span>
+                    <strong id="logradouro">—</strong>
+                </div>
+
+                <div class="campo">
+                    <span>Bairro</span>
+                    <strong id="bairro">—</strong>
+                </div>
+
+                <div class="campo">
+                    <span>Cidade</span>
+                    <strong id="cidade">—</strong>
+                </div>
+
+                <div class="campo">
+                    <span>Estado</span>
+                    <strong id="uf">—</strong>
+                </div>
+
+            </div>
+
+        </section>
+
+        <section class="historico">
+
+            <div class="historico-cabecalho">
+
+                <div class="historico-titulo">
+                    <h2>Consultas recentes</h2>
+                    <span>Histórico de endereços pesquisados</span>
+                </div>
+
+                <button
+                    id="btnLimparHistorico"
+                    type="button"
+                    class="btn-limpar"
+                >
+                    🗑️ Limpar histórico
+                </button>
+
+            </div>
+
+            <div id="listaHistorico">
+                <p class="historico-vazio">
+                    Nenhuma consulta realizada ainda.
+                </p>
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="script.js"></script>
+
+</body>
+</html>

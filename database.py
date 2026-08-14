@@ -1,4 +1,5 @@
 """Camada de dados: SQLite para armazenamento de CEPs."""
+
 import sqlite3
 from pathlib import Path
 from typing import Optional
@@ -8,7 +9,7 @@ DB_PATH = Path(__file__).parent / "ceps.db"
 
 
 def get_connection(db_path: Path = DB_PATH) -> sqlite3.Connection:
-    """Retorna conexão SQLite com row_factory para dict-like access."""
+    """Retorna conexão SQLite com acesso às colunas por nome."""
     conn = sqlite3.connect(db_path)
     conn.row_factory = sqlite3.Row
     return conn
@@ -30,17 +31,19 @@ def init_db(db_path: Path = DB_PATH) -> None:
             )
             """
         )
+
         conn.execute(
             "CREATE INDEX IF NOT EXISTS idx_uf ON enderecos(uf)"
         )
+
         conn.commit()
 
 
-def salvar_endereco(conn: sqlite3.Connection, endereco: dict) -> bool:
-    """
-    Insere endereço no banco.
-    Retorna True se inserido, False se CEP já existia (UNIQUE constraint).
-    """
+def salvar_endereco(
+    conn: sqlite3.Connection,
+    endereco: dict
+) -> bool:
+    """Insere um endereço no banco e evita CEP duplicado."""
     try:
         conn.execute(
             """
@@ -55,31 +58,76 @@ def salvar_endereco(conn: sqlite3.Connection, endereco: dict) -> bool:
                 endereco.get("uf"),
             ),
         )
+
         conn.commit()
         return True
+
     except sqlite3.IntegrityError:
-        # CEP duplicado (UNIQUE constraint)
         return False
 
 
-def buscar_por_cep(conn: sqlite3.Connection, cep: str) -> Optional[dict]:
-    """Busca endereço pelo CEP. Retorna dict ou None."""
+def buscar_por_cep(
+    conn: sqlite3.Connection,
+    cep: str
+) -> Optional[dict]:
+    """Busca um endereço pelo CEP."""
     row = conn.execute(
-        "SELECT cep, rua, bairro, cidade, uf FROM enderecos WHERE cep = ?",
+        """
+        SELECT cep, rua, bairro, cidade, uf
+        FROM enderecos
+        WHERE cep = ?
+        """,
         (cep,),
     ).fetchone()
+
     return dict(row) if row else None
 
 
-def listar_enderecos(conn: sqlite3.Connection, uf: Optional[str] = None) -> list[dict]:
-    """Lista endereços, opcionalmente filtrados por UF."""
+def listar_enderecos(
+    conn: sqlite3.Connection,
+    uf: Optional[str] = None
+) -> list[dict]:
+    """Lista endereços do mais recente para o mais antigo."""
+
     if uf:
         rows = conn.execute(
-            "SELECT cep, rua, bairro, cidade, uf FROM enderecos WHERE uf = ? ORDER BY cidade",
+            """
+            SELECT cep, rua, bairro, cidade, uf
+            FROM enderecos
+            WHERE uf = ?
+            ORDER BY criado_em DESC, id DESC
+            """,
             (uf.upper(),),
         ).fetchall()
+
     else:
         rows = conn.execute(
-            "SELECT cep, rua, bairro, cidade, uf FROM enderecos ORDER BY uf, cidade"
+            """
+            SELECT cep, rua, bairro, cidade, uf
+            FROM enderecos
+            ORDER BY criado_em DESC, id DESC
+            """
         ).fetchall()
+
     return [dict(row) for row in rows]
+
+
+def limpar_historico(conn: sqlite3.Connection) -> int:
+    """Remove todos os endereços salvos e retorna a quantidade removida."""
+
+    cursor = conn.execute("DELETE FROM enderecos")
+    conn.commit()
+
+    return cursor.rowcount
+
+def excluir_cep(conn: sqlite3.Connection, cep: str) -> bool:
+    """Remove um único CEP do histórico."""
+
+    cursor = conn.execute(
+        "DELETE FROM enderecos WHERE cep = ?",
+        (cep,),
+    )
+
+    conn.commit()
+
+    return cursor.rowcount > 0
