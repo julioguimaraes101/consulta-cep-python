@@ -1,35 +1,70 @@
-# 🔎 Consulta de CEP com Python, ViaCEP e SQLite
+# 🔎 Consulta de CEP — Python, FastAPI, ViaCEP e SQLite
 
-Projeto desenvolvido em Python para consultar endereços a partir de um CEP utilizando a API ViaCEP e armazenar os resultados localmente em um banco de dados SQLite.
+Aplicação completa para consulta de endereços a partir de CEPs brasileiros, utilizando a API ViaCEP.
 
-O projeto foi desenvolvido com foco em praticar integração com APIs, persistência de dados, organização de código e utilização de Git/GitHub.
+O projeto começou como uma aplicação de linha de comando em Python e evoluiu para uma aplicação com **API REST desenvolvida em FastAPI**, persistência em **SQLite** e uma **interface web responsiva desenvolvida com HTML, CSS e JavaScript**.
+
+O objetivo do projeto é praticar conceitos de desenvolvimento backend, integração com APIs externas, banco de dados, criação de APIs REST e integração entre frontend e backend.
+
+---
 
 ## 🚀 Funcionalidades
 
-- Consulta de CEP através da API ViaCEP
-- Validação de CEP
-- Aceita CEP com ou sem hífen
-- Armazenamento dos endereços em SQLite
-- Evita registros duplicados
-- Consulta primeiro o banco local antes de chamar novamente a API
-- Listagem dos endereços já consultados
-- Filtro de endereços por UF
-- Tratamento de CEP inválido ou inexistente
-- Modo interativo pelo terminal
+- 🔎 Consulta de CEP através da API ViaCEP
+- ✅ Validação de CEP
+- 🔢 Aceita CEP com ou sem hífen
+- 💾 Armazenamento dos endereços em SQLite
+- 🚫 Evita registros duplicados
+- ⚡ Consulta o banco local antes de realizar uma nova requisição externa
+- 📋 Histórico de CEPs consultados
+- 🗑️ Exclusão individual de registros do histórico
+- 🧹 Limpeza completa do histórico
+- 🗺️ Filtro de endereços por UF na versão CLI
+- ⚠️ Tratamento de CEP inválido ou inexistente
+- 💻 Interface de linha de comando (CLI)
+- 🌐 Interface web para consulta de CEP
+- 🔌 API REST desenvolvida com FastAPI
+- 📖 Documentação automática da API com Swagger
+
+---
 
 ## 🛠️ Tecnologias utilizadas
 
+### Backend
+
 - Python
-- SQLite
+- FastAPI
+- Uvicorn
 - Requests
+- SQLite
 - API ViaCEP
+
+### Frontend
+
+- HTML5
+- CSS3
+- JavaScript
+- Fetch API
+
+### Ferramentas
+
 - Git
 - GitHub
+- VS Code
+
+---
 
 ## 📁 Estrutura do projeto
 
 ```text
 consulta-cep-python/
+│
+├── frontend/
+│   ├── index.html
+│   ├── script.js
+│   └── style.css
+│
+├── api.py
 ├── cep_service.py
 ├── database.py
 ├── main.py
@@ -38,19 +73,45 @@ consulta-cep-python/
 └── README.md
 ```
 
-### `main.py`
+### `api.py`
 
-Responsável pela interface de linha de comando (CLI) e interação com o usuário.
+Responsável pela API REST desenvolvida com FastAPI.
+
+Disponibiliza endpoints para consulta de CEPs, leitura do histórico e exclusão de registros.
 
 ### `cep_service.py`
 
-Responsável pela validação e normalização do CEP, consulta à API ViaCEP e integração com a camada de dados.
+Responsável pela validação e normalização dos CEPs, comunicação com a API ViaCEP e integração com a camada de dados.
 
 ### `database.py`
 
-Responsável pela criação e acesso ao banco SQLite, armazenamento e consulta dos endereços.
+Responsável pela persistência dos dados utilizando SQLite, incluindo armazenamento, consulta e exclusão de registros.
 
-## ⚙️ Como executar
+### `main.py`
+
+Mantém a versão de linha de comando (CLI), permitindo utilizar o projeto diretamente pelo terminal.
+
+### `frontend/`
+
+Contém a interface web da aplicação.
+
+O JavaScript utiliza `fetch()` para consumir os endpoints disponibilizados pelo backend FastAPI.
+
+---
+
+## 🔌 Endpoints da API
+
+| Método | Endpoint | Descrição |
+|---|---|---|
+| GET | `/` | Verifica se a API está funcionando |
+| GET | `/cep/{cep}` | Consulta um CEP |
+| GET | `/historico` | Retorna o histórico de consultas |
+| DELETE | `/historico` | Remove todo o histórico |
+| DELETE | `/historico/{cep}` | Remove um CEP específico |
+
+---
+
+## ⚙️ Como executar o projeto
 
 ### 1. Clone o repositório
 
@@ -82,7 +143,67 @@ No Windows PowerShell:
 pip install -r requirements.txt
 ```
 
-## 🔍 Exemplos de uso
+---
+
+# 🌐 Executando a API
+
+Com o ambiente virtual ativado, execute:
+
+```bash
+uvicorn api:app --reload
+```
+
+A API estará disponível localmente em:
+
+```text
+http://127.0.0.1:8000
+```
+
+---
+
+## 📖 Swagger
+
+O FastAPI gera automaticamente uma documentação interativa da API.
+
+Depois de iniciar o servidor, acesse:
+
+```text
+http://127.0.0.1:8000/docs
+```
+
+No Swagger é possível visualizar e testar os endpoints diretamente pelo navegador.
+
+---
+
+# 🖥️ Executando a interface web
+
+Com a API em execução, abra a pasta:
+
+```text
+frontend/
+```
+
+e execute o arquivo:
+
+```text
+index.html
+```
+
+Também é possível utilizar uma extensão como **Live Server** no VS Code.
+
+A interface permite:
+
+- pesquisar CEPs;
+- visualizar os dados do endereço encontrado;
+- consultar o histórico;
+- excluir um CEP individualmente;
+- limpar todo o histórico.
+
+---
+
+# 💻 Utilização pelo terminal
+
+O projeto também mantém sua versão CLI.
 
 Consultar um CEP:
 
@@ -114,48 +235,91 @@ Executar no modo interativo:
 python main.py --interativo
 ```
 
-## 💻 Exemplo de resultado
-
-```text
-🔍 Consultando CEP 65683-000...
-✅ CEP 65683000 encontrado:
-   Cidade: Lagoa do Mato/MA
-```
-
-Outro exemplo:
-
-```text
-✅ CEP 01001000 encontrado:
-   Rua: Praça da Sé
-   Bairro: Sé
-   Cidade: São Paulo/SP
-```
+---
 
 ## 🗄️ Banco de dados
 
 Os CEPs consultados são armazenados localmente utilizando SQLite.
 
-O banco funciona também como um cache: quando um CEP já está salvo, o programa pode recuperar as informações localmente sem precisar realizar novamente a mesma consulta à API.
+O banco também funciona como cache: quando um CEP já está armazenado, a aplicação pode recuperar as informações localmente sem realizar novamente uma requisição à API externa.
 
-Os arquivos `.db` não são enviados ao repositório, pois estão configurados no `.gitignore`.
+O campo `cep` possui restrição de unicidade, evitando registros duplicados.
+
+Os arquivos `.db` não são enviados ao GitHub, pois estão configurados no `.gitignore`.
+
+---
+
+## 🔄 Fluxo da aplicação
+
+```text
+Usuário
+   │
+   ▼
+Interface Web
+HTML + CSS + JavaScript
+   │
+   │ HTTP / Fetch
+   ▼
+FastAPI
+   │
+   ├────► SQLite
+   │       │
+   │       └── CEP encontrado
+   │
+   └────► ViaCEP
+           │
+           └── Consulta endereço
+                  │
+                  ▼
+               SQLite
+```
+
+A aplicação consulta primeiro os dados disponíveis localmente. Quando necessário, realiza a consulta externa ao ViaCEP e persiste o endereço no banco SQLite.
+
+---
 
 ## 📚 Aprendizados
 
-Este projeto envolve conceitos importantes de desenvolvimento Python, como:
+Durante o desenvolvimento deste projeto foram trabalhados conceitos como:
 
 - consumo de APIs REST;
+- criação de API REST com FastAPI;
+- métodos HTTP (`GET` e `DELETE`);
 - requisições HTTP;
 - manipulação de JSON;
+- integração frontend/backend;
+- Fetch API;
+- CORS;
 - SQLite e SQL;
+- persistência de dados;
+- cache local;
 - validação de dados;
 - tratamento de exceções;
 - organização do código em módulos;
+- documentação automática com Swagger;
 - ambientes virtuais;
 - gerenciamento de dependências;
 - Git e GitHub.
+
+---
+
+## 🔮 Próximas melhorias
+
+Algumas evoluções possíveis para o projeto:
+
+- adicionar testes automatizados com Pytest;
+- adicionar modelos de validação com Pydantic;
+- melhorar o tratamento global de erros;
+- realizar deploy da API;
+- publicar a interface web;
+- adicionar paginação ao histórico;
+- adicionar busca e filtros na interface;
+- criar testes para os endpoints da API.
+
+---
 
 ## 👨‍💻 Autor
 
 **Julio Guimarães**
 
-Projeto desenvolvido para estudo e prática de Python, APIs e banco de dados.
+Projeto desenvolvido para estudo e prática de desenvolvimento Python, APIs REST, FastAPI, banco de dados e integração frontend/backend.
